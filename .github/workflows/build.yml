@@ -1,0 +1,27 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.1
+      - name: Unzip
+        run: unzip -q mcmusic-fabric-26.2.zip
+      - name: Build
+        run: cd mcmusic && gradle build --no-daemon
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "build-${{ github.run_number }}" mcmusic/build/libs/mcmusic-1.0.0.jar --title "MC Music build ${{ github.run_number }}" --notes "jar"
